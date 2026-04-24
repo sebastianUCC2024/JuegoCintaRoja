@@ -61,9 +61,10 @@ class TutorialApartmentScene extends Phaser.Scene {
     // Guardar progreso
     this.saveSystem.updateLevel('TutorialApartmentScene');
 
-    // Mapeo tecla menú
+    // Mapeo tecla menú (Pausa)
     this.input.keyboard.on('keydown-ESC', () => {
-      this.returnToMenu();
+      this.scene.launch('PauseMenuScene', { parentScene: this.scene.key });
+      this.scene.pause();
     });
 
     // Crear jugador mejorado e inicializar InteractionSystem

@@ -14,6 +14,7 @@ import NightWatchScene from '../scenes/NightWatchScene.js';
 import UrbanRoadScene from '../scenes/UrbanRoadScene.js';
 import VHSOperatorScene from '../scenes/VHSOperatorScene.js';
 import OrfeoFinalScene from '../scenes/OrfeoFinalScene.js';
+import PauseMenuScene from '../scenes/PauseMenuScene.js';
 
 const gameConfig = {
   type: Phaser.AUTO,
@@ -42,7 +43,8 @@ const gameConfig = {
     NightWatchScene,
     UrbanRoadScene,
     VHSOperatorScene,
-    OrfeoFinalScene
+    OrfeoFinalScene,
+    PauseMenuScene
   ],
   scale: {
     mode: Phaser.Scale.FIT,
