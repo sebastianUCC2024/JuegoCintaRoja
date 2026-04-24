@@ -204,74 +204,95 @@ export class VisualEffects {
     const charGfx = scene.add.graphics();
     charGfx.setDepth(21);
 
-    const drawCharacter = (gfx) => {
+    let walkAnimTime = 0;
+    let isFacingLeft = false;
+
+    const drawCharacter = (gfx, isWalking, timeDelta) => {
+      if (isWalking) {
+        walkAnimTime += timeDelta;
+      } else {
+        // Return to idle stance smoothly
+        walkAnimTime += (0 - walkAnimTime) * 0.1; 
+      }
+
+      const legOffset = isWalking ? Math.sin(walkAnimTime * 0.015) * 4 : 0;
+      const armOffset = isWalking ? Math.cos(walkAnimTime * 0.015) * 3 : 0;
+      const bodyBounce = isWalking ? Math.abs(Math.sin(walkAnimTime * 0.015)) * 1.5 : 0;
+
       gfx.clear();
       
-      // Sombra en el suelo (pequeña, sutil)
+      // Sombra en el suelo (no rebota con el cuerpo)
       gfx.fillStyle(0x000000, 0.3);
-      gfx.fillEllipse(0, 16, 22, 6);
+      gfx.fillEllipse(0, 16, 22 + (isWalking ? 2 : 0), 6);
       
-      // Zapatos
-      gfx.fillStyle(0x333333, 1);
-      gfx.fillRect(-7, 10, 5, 5);
-      gfx.fillRect(2, 10, 5, 5);
-      
-      // Piernas (pantalón oscuro)
+      // -- PIERNAS --
+      // Pierna Izquierda y Zapato
       gfx.fillStyle(0x3a3a3a, 1);
-      gfx.fillRect(-7, 3, 5, 9);
-      gfx.fillRect(2, 3, 5, 9);
+      gfx.fillRect(-7, 3 + legOffset, 5, 9);
+      gfx.fillStyle(0x333333, 1);
+      gfx.fillRect(-7, 10 + legOffset, 5, 5);
       
-      // Cuerpo (torso) — chaqueta gris visible
+      // Pierna Derecha y Zapato
+      gfx.fillStyle(0x3a3a3a, 1);
+      gfx.fillRect(2, 3 - legOffset, 5, 9);
+      gfx.fillStyle(0x333333, 1);
+      gfx.fillRect(2, 10 - legOffset, 5, 5);
+      
+      // -- CUERPO (rebota ligeramente) --
+      const by = bodyBounce; // body y-offset
+      
+      // Torso
       gfx.fillStyle(0x5a5e64, 1);
-      gfx.fillRoundedRect(-9, -10, 18, 16, 2);
-      // Cierre de chaqueta
+      gfx.fillRoundedRect(-9, -10 + by, 18, 16, 2);
       gfx.lineStyle(1, 0x888888, 0.6);
-      gfx.lineBetween(0, -8, 0, 4);
+      gfx.lineBetween(0, -8 + by, 0, 4 + by);
       // Bolsillo
       gfx.lineStyle(1, 0x484c52, 0.8);
-      gfx.strokeRect(-7, -2, 5, 4);
+      gfx.strokeRect(-7, -2 + by, 5, 4);
       
-      // Brazos (mangas de la chaqueta)
+      // Brazos y Manos
+      // Brazo izquierdo (mueve opuesto a pierna izquierda)
       gfx.fillStyle(0x5a5e64, 1);
-      gfx.fillRect(-13, -8, 5, 13);
-      gfx.fillRect(8, -8, 5, 13);
-      // Manos (piel)
+      gfx.fillRect(-13, -8 + by + armOffset, 5, 13);
       gfx.fillStyle(0xd4a574, 1);
-      gfx.fillRect(-13, 4, 5, 3);
-      gfx.fillRect(8, 4, 5, 3);
+      gfx.fillRect(-13, 4 + by + armOffset, 5, 3);
       
-      // Cuello (piel)
-      gfx.fillStyle(0xd4a574, 1);
-      gfx.fillRect(-3, -14, 6, 5);
-      
-      // Cabeza (piel)
-      gfx.fillStyle(0xd4a574, 1);
-      gfx.fillCircle(0, -18, 7);
-      
-      // Cabello oscuro
-      gfx.fillStyle(0x2a2220, 1);
-      gfx.fillEllipse(0, -22, 14, 7);
-      gfx.fillRect(-7, -22, 14, 4);
-      
-      // Ojos (puntos oscuros pequeños)
-      gfx.fillStyle(0x1a1a1a, 1);
-      gfx.fillCircle(-3, -18, 1.2);
-      gfx.fillCircle(3, -18, 1.2);
-      
-      // CINTA ROJA en el brazo izquierdo (icónica)
+      // CINTA ROJA en brazo izquierdo
       gfx.fillStyle(0xff0000, 1);
-      gfx.fillRect(-14, -4, 6, 3);
-      // Brillo de la cinta
+      gfx.fillRect(-14, -4 + by + armOffset, 6, 3);
       gfx.fillStyle(0xff3838, 0.6);
-      gfx.fillRect(-14, -4, 6, 1);
+      gfx.fillRect(-14, -4 + by + armOffset, 6, 1);
+
+      // Brazo derecho
+      gfx.fillStyle(0x5a5e64, 1);
+      gfx.fillRect(8, -8 + by - armOffset, 5, 13);
+      gfx.fillStyle(0xd4a574, 1);
+      gfx.fillRect(8, 4 + by - armOffset, 5, 3);
       
-      // Contorno sutil para que resalte
+      // -- CABEZA --
+      // Cuello
+      gfx.fillStyle(0xd4a574, 1);
+      gfx.fillRect(-3, -14 + by, 6, 5);
+      // Cara
+      gfx.fillStyle(0xd4a574, 1);
+      gfx.fillCircle(0, -18 + by, 7);
+      // Cabello
+      gfx.fillStyle(0x2a2220, 1);
+      gfx.fillEllipse(0, -22 + by, 14, 7);
+      gfx.fillRect(-7, -22 + by, 14, 4);
+      // Ojos
+      gfx.fillStyle(0x1a1a1a, 1);
+      gfx.fillCircle(isFacingLeft ? -5 : -3, -18 + by, 1.2);
+      gfx.fillCircle(isFacingLeft ? -1 : 3, -18 + by, 1.2);
+      
+      // Contorno sutil
       gfx.lineStyle(1, 0xffffff, 0.08);
-      gfx.strokeCircle(0, -18, 8);
-      gfx.strokeRoundedRect(-10, -11, 20, 18, 2);
+      gfx.strokeCircle(0, -18 + by, 8);
+      gfx.strokeRoundedRect(-10, -11 + by, 20, 18, 2);
     };
 
-    drawCharacter(charGfx);
+    // Dibujado inicial
+    drawCharacter(charGfx, false, 0);
 
     // Hitbox invisible para la física
     const hitbox = scene.add.rectangle(x, y, 18, 28, 0xff0000, 0);
@@ -279,25 +300,27 @@ export class VisualEffects {
     scene.physics.add.existing(hitbox);
     hitbox.body.setCollideWorldBounds(true);
 
-    // Sincronizar posición del gráfico con el hitbox
-    const updateFn = () => {
+    // Sincronizar posición y animar en cada frame
+    const updateFn = (time, delta) => {
       if (hitbox && hitbox.body) {
         charGfx.setPosition(hitbox.x, hitbox.y);
+        
+        // Determinar si se está moviendo
+        const vx = hitbox.body.velocity.x;
+        const vy = hitbox.body.velocity.y;
+        const speed = Math.sqrt(vx * vx + vy * vy);
+        const isWalking = speed > 10;
+        
+        if (vx < -10) isFacingLeft = true;
+        else if (vx > 10) isFacingLeft = false;
+
+        drawCharacter(charGfx, isWalking, delta);
       }
     };
+    
     scene.events.on('update', updateFn);
     scene.events.once('shutdown', () => {
       scene.events.off('update', updateFn);
-    });
-
-    // Respiración sutil
-    scene.tweens.add({
-      targets: charGfx,
-      scaleY: 1.015,
-      duration: 1800,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
     });
 
     return { hitbox, charGfx };
