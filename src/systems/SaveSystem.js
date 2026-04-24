@@ -14,6 +14,14 @@ class SaveSystem {
       playerData: {
         name: 'Adrián Varela',
         health: 100
+      },
+      flags: {
+        hasTape1: false,
+        watchedTape1: false,
+        luciaCompleted: false,
+        orfeoUnlocked: false,
+        operatorSeen: false,
+        mentalState: 0
       }
     };
   }
@@ -119,6 +127,25 @@ class SaveSystem {
       saveData.dialoguesSeen.push(dialogueId);
       this.save(saveData);
     }
+  }
+  /**
+   * Obtener bandera narrativa
+   */
+  getFlag(flagName) {
+    const saveData = this.load() || this.defaultSave;
+    // Retrocompatibilidad si la partida es antigua
+    if (!saveData.flags) saveData.flags = this.defaultSave.flags;
+    return saveData.flags[flagName];
+  }
+
+  /**
+   * Modificar bandera narrativa
+   */
+  setFlag(flagName, value) {
+    const saveData = this.load() || this.defaultSave;
+    if (!saveData.flags) saveData.flags = this.defaultSave.flags;
+    saveData.flags[flagName] = value;
+    this.save(saveData);
   }
 }
 

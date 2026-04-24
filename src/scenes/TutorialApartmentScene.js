@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import SaveSystem from '../systems/SaveSystem.js';
+import InteractionSystem from '../systems/InteractionSystem.js';
 import { VisualEffects } from '../utils/VisualEffects.js';
 
 /**
@@ -73,46 +74,16 @@ class TutorialApartmentScene extends Phaser.Scene {
     // Guardar progreso
     this.saveSystem.updateLevel('TutorialApartmentScene');
 
-    // Mapeo de teclas de interacción y menú
-    this.interactKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+    // Mapeo tecla menú
     this.input.keyboard.on('keydown-ESC', () => {
       this.returnToMenu();
     });
 
-    // Evento de interacción principal
-    this.interactKey.on('down', this.handleInteraction, this);
-
-    // Crear jugador mejorado
+    // Crear jugador mejorado e inicializar InteractionSystem
     this.createPlayer();
-  }
-
-  setupInteractionZones() {
-    const w = this.scale.width;
-    const h = this.scale.height;
     
-    this.interactionZones = [
-      { id: 'bed', x: 210, y: 190, radius: 40, message: "Mi cama. No hay tiempo para dormir." },
-      { id: 'tv', x: w / 2, y: 120, radius: 45, message: "Solo estática... siempre estática." },
-      { id: 'vhs', x: w / 2, y: h / 2 + 80, radius: 40, message: "" },
-      { id: 'door', x: w / 2, y: h - 90, radius: 50, message: "" }
-    ];
-  }
-
-  createApartmentWalls() {
-    const w = this.scale.width;
-    const h = this.scale.height;
-    
-    this.walls = this.physics.add.staticGroup();
-    
-    // Pared superior, inferior, izquierda, derecha
-    this.walls.add(this.add.rectangle(w / 2, 69, w - 200, 18, 0x000000, 0).setOrigin(0.5));
-    this.walls.add(this.add.rectangle(w / 2, h - 69, w - 200, 18, 0x000000, 0).setOrigin(0.5));
-    this.walls.add(this.add.rectangle(109, h / 2, 18, h - 120, 0x000000, 0).setOrigin(0.5));
-    this.walls.add(this.add.rectangle(w - 109, h / 2, 18, h - 120, 0x000000, 0).setOrigin(0.5));
-    
-    // Hitboxes de muebles para que no los atraviese
-    this.walls.add(this.add.rectangle(210, 190, 120, 180, 0, 0)); // Cama
-    this.walls.add(this.add.rectangle(w - 220, 150, 160, 80, 0, 0)); // Escritorio
+    // Zonas de interacción
+    this.setupInteractionZones();
   }
 
   createPlayer() {
@@ -124,6 +95,9 @@ class TutorialApartmentScene extends Phaser.Scene {
     );
     this.player = hitbox;
     this.playerGfx = charGfx;
+    
+    // Iniciar sistema de interacción
+    this.interactionSystem = new InteractionSystem(this, this.player);
     
     // Colisión
     this.physics.add.collider(this.player, this.walls);
@@ -138,8 +112,82 @@ class TutorialApartmentScene extends Phaser.Scene {
     });
   }
 
+  setupInteractionZones() {
+    const w = this.scale.width;
+    const h = this.scale.height;
+    
+    this.interactionSystem.addZone({
+      id: 'bed', x: 210, y: 190, radius: 50,
+      message: "Mi cama. No he dormido bien en semanas."
+    });
+
+    this.interactionSystem.addZone({
+      id: 'tv', x: w / 2, y: 120, radius: 50,
+      message: "Solo estática... El canal muerto murmura mi nombre."
+    });
+
+    // Mural de Investigación
+    this.interactionSystem.addZone({
+      id: 'mural', x: w - 150, y: 360, radius: 60,
+      promptText: '[ E ] Revisar el Mural de Pistas',
+      callback: (scene) => {
+        scene.interactionSystem.showDialogMessage("MURAL DE PISTAS: Faltan conexiones (Proximamente)");
+      }
+    });
+
+    // Caja de VHS Central
+    this.interactionSystem.addZone({
+      id: 'vhs', x: w / 2, y: h / 2 + 80, radius: 50,
+      promptText: () => this.saveSystem.getFlag('hasTape1') ? '[ E ] Ignorar caja' : '[ E ] Recoger Cinta',
+      callback: (scene) => {
+        if (!scene.saveSystem.getFlag('hasTape1')) {
+          scene.saveSystem.setFlag('hasTape1', true);
+          scene.tutorialState = 2; // Progreso tutorial
+          scene.interactionSystem.showDialogMessage("He recogido mi primera cinta... Necesito ver a Lucía.");
+          scene.instructionText.setText('OBJETIVO: Dirígete a la puerta (abajo) para salir a la Calle.');
+          VisualEffects.createRedFlash(scene, 100);
+        } else {
+          scene.interactionSystem.showDialogMessage("Ya tengo la cinta. Necesito salir.");
+        }
+      }
+    });
+
+    // Puerta al Exterior
+    this.interactionSystem.addZone({
+      id: 'door', x: w / 2, y: h - 90, radius: 60,
+      promptText: () => this.saveSystem.getFlag('hasTape1') ? '[ E ] Salir del Apartamento' : 'Cerrado. Debo coger la cinta primero.',
+      callback: (scene) => {
+        if (scene.saveSystem.getFlag('hasTape1')) {
+          scene.isTransitioning = true;
+          scene.changeLevel('StreetLuciaScene');
+        } else {
+          scene.interactionSystem.showDialogMessage("Aún no puedo irme. Debo revisar mis cintas primero.");
+        }
+      }
+    });
+  }
+
+  createApartmentWalls() {
+    const w = this.scale.width;
+    const h = this.scale.height;
+    
+    this.walls = this.physics.add.staticGroup();
+    
+    // Pared superior, inferior, izquierda, derecha
+    this.walls.add(this.add.rectangle(w / 2, 69, w - 200, 18, 0x000000, 0).setOrigin(0.5));
+    this.walls.add(this.add.rectangle(w / 2, h - 69, w - 200, 18, 0x000000, 0).setOrigin(0.5));
+    this.walls.add(this.add.rectangle(109, h / 2, 18, h - 120, 0x000000, 0).setOrigin(0.5));
+    this.walls.add(this.add.rectangle(w - 109, h / 2, 18, h - 120, 0x000000, 0).setOrigin(0.5));
+    
+    // Hitboxes de muebles
+    this.walls.add(this.add.rectangle(210, 190, 120, 180, 0, 0)); // Cama
+    this.walls.add(this.add.rectangle(w - 220, 150, 160, 80, 0, 0)); // Escritorio
+  }
+
   update() {
     if (!this.player || !this.player.body || this.isTransitioning) return;
+
+    this.interactionSystem.update();
 
     const speed = 200;
     const body = this.player.body;
@@ -157,103 +205,13 @@ class TutorialApartmentScene extends Phaser.Scene {
       body.velocity.normalize().scale(speed);
     }
 
-    // Progreso del tutorial: paso 1 -> Moverse
+    // Progreso del tutorial
     if (this.tutorialState === 0 && isMoving) {
-      this.tutorialState = 1;
-      this.instructionText.setText('OBJETIVO: Investiga la caja de Cintas VHS en el centro.');
-    }
-
-    // Comprobar zonas de interacción
-    this.checkInteractionZones();
-  }
-
-  checkInteractionZones() {
-    let closestZone = null;
-    let closestDist = Infinity;
-
-    // Buscar zona más cercana
-    for (const zone of this.interactionZones) {
-      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, zone.x, zone.y);
-      if (dist < zone.radius && dist < closestDist) {
-        closestZone = zone;
-        closestDist = dist;
+      if (!this.saveSystem.getFlag('hasTape1')) {
+        this.tutorialState = 1;
+        this.instructionText.setText('OBJETIVO: Investiga la caja de Cintas VHS en el centro.');
       }
     }
-
-    // Mostrar ocultar prompt "E"
-    if (closestZone) {
-      this.activeZone = closestZone;
-      this.interactPrompt.setPosition(this.player.x, this.player.y - 35);
-      
-      // Personalizar prompt si es la puerta
-      if (closestZone.id === 'door') {
-        this.interactPrompt.setText(this.tutorialState === 2 ? '[ E ] Salir del Apartamento' : 'Cerrado con llave');
-      } else {
-        this.interactPrompt.setText('[ E ] Interactuar');
-      }
-      
-      this.interactPrompt.setAlpha(1);
-    } else {
-      this.activeZone = null;
-      this.interactPrompt.setAlpha(0);
-    }
-  }
-
-  handleInteraction() {
-    if (!this.activeZone || this.isTransitioning) return;
-
-    const zone = this.activeZone;
-
-    if (zone.id === 'vhs' && this.tutorialState === 1) {
-      // Recoger cinta
-      this.tutorialState = 2;
-      this.showDialogMessage("Es mi colección... Necesito salir de aquí.");
-      this.instructionText.setText('OBJETIVO: Dirígete a la puerta (abajo) para salir.');
-      // Destello sutil
-      VisualEffects.createRedFlash(this, 100);
-    } 
-    else if (zone.id === 'door') {
-      if (this.tutorialState === 2) {
-        // Salir al siguiente nivel
-        this.isTransitioning = true;
-        this.changeLevel('StreetLuciaScene');
-      } else {
-        this.showDialogMessage("Aún no puedo irme. Debo revisar mis cintas primero.");
-      }
-    } 
-    else if (zone.message) {
-      // Mensajes genéricos (Cama, TV)
-      this.showDialogMessage(zone.message);
-    }
-  }
-
-  showDialogMessage(text) {
-    // Si ya hay un mensaje, destruirlo
-    if (this.currentDialog) this.currentDialog.destroy();
-
-    this.currentDialog = this.add.text(this.scale.width / 2, this.scale.height - 100, text, {
-      fontFamily: 'Arial',
-      fontSize: '20px',
-      color: '#ff3838',
-      backgroundColor: '#000000cc',
-      padding: { x: 15, y: 10 },
-      stroke: '#000000',
-      strokeThickness: 2
-    }).setOrigin(0.5).setDepth(150);
-
-    // Desaparecer después de 3 segundos
-    this.time.delayedCall(3000, () => {
-      if (this.currentDialog) {
-        this.tweens.add({
-          targets: this.currentDialog,
-          alpha: 0,
-          duration: 500,
-          onComplete: () => {
-            if (this.currentDialog) this.currentDialog.destroy();
-          }
-        });
-      }
-    });
   }
 
   changeLevel(nextSceneKey) {
@@ -261,6 +219,7 @@ class TutorialApartmentScene extends Phaser.Scene {
     VisualEffects.cameraShake(this, 0.005, 300);
     this.cameras.main.fadeOut(800, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
+      this.interactionSystem.destroy(); // Cleanup
       this.scene.start(nextSceneKey, { saveData: this.saveData });
     });
   }

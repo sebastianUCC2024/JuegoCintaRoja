@@ -2323,6 +2323,81 @@ export class VisualEffects {
   }
 
   // ═══════════════════════════════════════════════════
+  // MOTOR DE TERROR Y ANOMALÍAS
+  // ═══════════════════════════════════════════════════
+
+  /**
+   * Jumpscare sutil de la entidad "El Operador" (1 frame flash)
+   */
+  static triggerOperatorFlash(scene) {
+    const { width, height } = scene.scale;
+    
+    // Silueta negra distorsionada
+    const op = scene.add.graphics();
+    op.setDepth(950); // Casi al frente
+    op.fillStyle(0x000000, 1);
+    
+    // Dibujar figura alta y delgada aleatoria
+    const tx = width / 2 + (Math.random() * 200 - 100);
+    const ty = height / 2 + (Math.random() * 50 - 25);
+    
+    op.fillRect(tx - 15, ty - 80, 30, 160);
+    op.fillRect(tx - 25, ty - 60, 50, 10);
+    op.fillCircle(tx, ty - 90, 15);
+    
+    // Estática blanca/glitch en el operador
+    for (let i = 0; i < 20; i++) {
+        op.fillStyle(Math.random() > 0.5 ? 0xffffff : 0xff0000, 0.8);
+        op.fillRect(tx - 20 + Math.random() * 40, ty - 100 + Math.random() * 180, Math.random() * 20, 2);
+    }
+    
+    // Sonido sutil (simulado con shake en este caso)
+    scene.cameras.main.shake(100, 0.015);
+    
+    // Destruir en menos de 100ms
+    scene.time.delayedCall(80, () => {
+        op.destroy();
+    });
+  }
+
+  /**
+   * Transición brusca a un nivel tipo VHS (Persecución/Memoria)
+   */
+  static transitionToVHS(scene, nextSceneKey) {
+    // Apagar la música/sonidos aquí si los hubiera
+    
+    // Flash rojo cegador
+    this.createRedFlash(scene, 100);
+    
+    // Añadir estática intensa
+    const staticGfx = scene.add.graphics();
+    staticGfx.setDepth(1000);
+    
+    const glitchEvent = scene.time.addEvent({
+      delay: 50,
+      callback: () => {
+        staticGfx.clear();
+        for (let i = 0; i < 60; i++) {
+          const sx = Math.random() * scene.scale.width;
+          const sy = Math.random() * scene.scale.height;
+          staticGfx.fillStyle(0xffffff, Math.random() * 0.5);
+          staticGfx.fillRect(sx, sy, Math.random() * 100, Math.random() * 5);
+        }
+      },
+      loop: true
+    });
+    
+    // Shake violento
+    scene.cameras.main.shake(800, 0.03);
+    
+    // Ir al siguiente nivel después de la estática
+    scene.time.delayedCall(800, () => {
+      glitchEvent.remove(false);
+      scene.scene.start(nextSceneKey, { saveData: scene.saveData });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════
   // HELPER: Aplicar efectos globales a una escena
   // ═══════════════════════════════════════════════════
 
