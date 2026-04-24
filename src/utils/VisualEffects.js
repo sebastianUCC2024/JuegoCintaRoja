@@ -175,26 +175,45 @@ export class VisualEffects {
   }
   
   /**
-   * Crear panel de instrucciones
+   * Crear panel de instrucciones HD
    */
-  static createInstructionPanel(scene, text, x, y, width = 400) {
-    // Fondo del panel
+  static createInstructionPanel(scene, text, x, y, width = 450) {
+    const container = scene.add.container(x, y).setDepth(100);
+
+    // Fondo del panel con glassmorphism
     const panelBg = scene.add.graphics();
-    panelBg.setDepth(100);
-    panelBg.fillStyle(0x1a1f24, 0.85);
-    panelBg.fillRect(x - width / 2, y - 30, width, 60);
-    panelBg.lineStyle(2, 0x666a6f, 1);
-    panelBg.strokeRect(x - width / 2, y - 30, width, 60);
+    panelBg.fillStyle(0x000000, 0.7);
+    panelBg.lineStyle(1, 0xffffff, 0.1);
+    panelBg.fillRect(-width / 2, -25, width, 50);
+    panelBg.strokeRect(-width / 2, -25, width, 50);
     
-    // Texto
-    const panelText = scene.add.text(x, y, text, {
-      fontFamily: 'Arial',
-      fontSize: '18px',
-      color: '#cccccc',
+    // Borde de acento rojo
+    const accent = scene.add.graphics();
+    accent.fillStyle(0xff3333, 0.8);
+    accent.fillRect(-width / 2, 23, width, 2);
+
+    // Texto HD
+    const panelText = scene.add.text(0, 0, text.toUpperCase(), {
+      fontFamily: 'Inter, Arial',
+      fontSize: '13px',
+      color: '#ffffff',
+      letterSpacing: 3,
       align: 'center'
-    }).setOrigin(0.5).setDepth(101);
+    }).setOrigin(0.5);
     
-    return { panelBg, panelText };
+    container.add([panelBg, accent, panelText]);
+    
+    // Animación de entrada
+    container.setAlpha(0);
+    scene.tweens.add({
+      targets: container,
+      alpha: 1,
+      y: '+=5',
+      duration: 500,
+      ease: 'Power2.easeOut'
+    });
+
+    return container;
   }
   
   /**
@@ -371,59 +390,60 @@ export class VisualEffects {
   }
   
   /**
-   * Crear título de nivel con fade in
+   * Crear título de nivel HD con efectos cinematográficos
    */
   static createLevelTitle(scene, title, subtitle = '') {
     const { width, height } = scene.scale;
     
-    // Título principal
-    const titleText = this.createGlitchText(scene, title, width / 2, height / 2 - 50, {
-      fontSize: '36px',
-      color: '#ff0000'
-    });
-    titleText.setAlpha(0);
-    titleText.setDepth(100);
+    const container = scene.add.container(width / 2, height / 2).setDepth(200).setAlpha(0);
+
+    // Título principal HD
+    const titleText = scene.add.text(0, -40, title.toUpperCase(), {
+      fontFamily: 'Outfit, Arial',
+      fontSize: '48px',
+      color: '#ffffff',
+      fontStyle: '900',
+      letterSpacing: 15
+    }).setOrigin(0.5);
     
-    // Subtítulo
+    titleText.setShadow(0, 0, 'rgba(255, 51, 51, 0.5)', 20, true, true);
+    
+    // Subtítulo HD
     let subtitleText = null;
     if (subtitle) {
-      subtitleText = scene.add.text(width / 2, height / 2 + 10, subtitle, {
-        fontFamily: 'Arial',
-        fontSize: '20px',
-        color: '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 3
-      }).setOrigin(0.5).setAlpha(0).setDepth(100);
+      subtitleText = scene.add.text(0, 20, `― ${subtitle.toUpperCase()} ―`, {
+        fontFamily: 'Inter, Arial',
+        fontSize: '14px',
+        color: '#ff3333',
+        letterSpacing: 10
+      }).setOrigin(0.5);
     }
     
-    // Fade in
+    container.add([titleText]);
+    if (subtitleText) container.add(subtitleText);
+
+    // Fade in + Glitch inicial
     scene.tweens.add({
-      targets: [titleText, subtitleText],
+      targets: container,
       alpha: 1,
-      duration: 1000,
-      ease: 'Power2',
+      duration: 1200,
+      ease: 'Cubic.easeOut',
       onComplete: () => {
-        // Mantener visible 2 segundos
-        scene.time.delayedCall(2000, () => {
-          // Fade out
+        // Mantener y luego Fade Out
+        scene.time.delayedCall(2500, () => {
           scene.tweens.add({
-            targets: [titleText, subtitleText],
+            targets: container,
             alpha: 0,
+            scale: 1.1,
             duration: 1000,
-            ease: 'Power2',
-            onComplete: () => {
-              if (titleText._glitchTimer) {
-                titleText._glitchTimer.remove(false);
-              }
-              titleText.destroy();
-              if (subtitleText) subtitleText.destroy();
-            }
+            ease: 'Power2.easeIn',
+            onComplete: () => container.destroy()
           });
         });
       }
     });
-    
-    return { titleText, subtitleText };
+
+    return container;
   }
   
   /**

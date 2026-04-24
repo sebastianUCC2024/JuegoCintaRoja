@@ -11,14 +11,26 @@ class InteractionSystem {
     this.zones = [];
     this.activeZone = null;
 
-    // Crear el prompt gráfico flotante (oculto por defecto)
-    this.interactPrompt = this.scene.add.text(0, 0, '[ E ] Interactuar', {
-      fontFamily: 'Arial',
-      fontSize: '14px',
-      color: '#ffffff',
-      backgroundColor: '#00000088',
-      padding: { x: 4, y: 2 }
+    // Crear el prompt gráfico flotante (HD)
+    this.interactPrompt = this.scene.add.text(0, 0, '[ E ] INTERACTUAR', {
+      fontFamily: 'Outfit, Arial',
+      fontSize: '13px',
+      color: '#ff3333',
+      fontStyle: 'bold',
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      padding: { x: 8, y: 4 },
+      letterSpacing: 2
     }).setOrigin(0.5, 1).setAlpha(0).setDepth(150);
+    
+    // Animación de flotar (Sutil)
+    this.scene.tweens.add({
+      targets: this.interactPrompt,
+      y: '+=2',
+      duration: 600,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
 
     // Mapear tecla de interacción
     this.interactKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
@@ -31,7 +43,7 @@ class InteractionSystem {
    */
   addZone(config) {
     const zone = {
-      promptText: '[ E ] Interactuar',
+      promptText: '[ E ] INTERACTUAR',
       message: null,
       callback: null,
       disabled: false,
@@ -69,13 +81,17 @@ class InteractionSystem {
       this.activeZone = closestZone;
       this.interactPrompt.setPosition(this.player.x, this.player.y - 35);
       
-      // Permitir texto dinámico basado en un getter/función (ej. puerta bloqueada / desbloqueada)
       const text = typeof closestZone.promptText === 'function' ? closestZone.promptText() : closestZone.promptText;
-      this.interactPrompt.setText(text);
-      this.interactPrompt.setAlpha(1);
+      this.interactPrompt.setText(text.toUpperCase());
+      
+      if (this.interactPrompt.alpha === 0) {
+        this.scene.tweens.add({ targets: this.interactPrompt, alpha: 1, duration: 200 });
+      }
     } else {
       this.activeZone = null;
-      this.interactPrompt.setAlpha(0);
+      if (this.interactPrompt.alpha === 1) {
+        this.scene.tweens.add({ targets: this.interactPrompt, alpha: 0, duration: 150 });
+      }
     }
   }
 
@@ -93,31 +109,47 @@ class InteractionSystem {
 
   showDialogMessage(text) {
     if (this.currentDialog) this.currentDialog.destroy();
+    if (this.dialogBg) this.dialogBg.destroy();
 
     const w = this.scene.scale.width;
     const h = this.scene.scale.height;
 
-    this.currentDialog = this.scene.add.text(w / 2, h - 100, text, {
-      fontFamily: 'Arial',
-      fontSize: '20px',
-      color: '#ff3838',
-      backgroundColor: '#000000cc',
-      padding: { x: 15, y: 10 },
-      stroke: '#000000',
-      strokeThickness: 2
-    }).setOrigin(0.5).setDepth(200);
+    // Caja cinematográfica HD
+    this.dialogBg = this.scene.add.graphics();
+    this.dialogBg.setDepth(199).setAlpha(0);
+    this.dialogBg.fillStyle(0x000000, 0.85);
+    this.dialogBg.lineStyle(1, 0xff3333, 0.5);
+    this.dialogBg.fillRect(w/2 - 400, h - 130, 800, 70);
+    this.dialogBg.strokeRect(w/2 - 400, h - 130, 800, 70);
 
-    // Destruir luego de 3 segundos con fadeout
-    this.scene.time.delayedCall(3000, () => {
+    this.currentDialog = this.scene.add.text(w / 2, h - 95, text, {
+      fontFamily: 'Inter, Arial',
+      fontSize: '18px',
+      color: '#ffffff',
+      fontStyle: 'normal',
+      align: 'center',
+      wordWrap: { width: 750 }
+    }).setOrigin(0.5).setDepth(200).setAlpha(0);
+
+    // Animación de aparición
+    this.scene.tweens.add({
+      targets: [this.dialogBg, this.currentDialog],
+      alpha: 1,
+      y: '-=10', // Aparece subiendo levemente
+      duration: 300,
+      ease: 'Power2.easeOut'
+    });
+
+    // Destruir luego de 4 segundos con fadeout
+    this.scene.time.delayedCall(4000, () => {
       if (this.currentDialog && this.currentDialog.active) {
         this.scene.tweens.add({
-          targets: this.currentDialog,
+          targets: [this.currentDialog, this.dialogBg],
           alpha: 0,
           duration: 500,
           onComplete: () => {
-            if (this.currentDialog && this.currentDialog.active) {
-              this.currentDialog.destroy();
-            }
+            if (this.currentDialog) this.currentDialog.destroy();
+            if (this.dialogBg) this.dialogBg.destroy();
           }
         });
       }
@@ -128,6 +160,7 @@ class InteractionSystem {
     this.interactKey.off('down', this.handleInteraction, this);
     if (this.interactPrompt) this.interactPrompt.destroy();
     if (this.currentDialog) this.currentDialog.destroy();
+    if (this.dialogBg) this.dialogBg.destroy();
   }
 }
 

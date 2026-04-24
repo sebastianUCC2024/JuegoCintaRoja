@@ -12,49 +12,123 @@ class PauseMenuScene extends Phaser.Scene {
   create() {
     const { width, height } = this.scale;
 
-    // Overlay oscuro
+    // Overlay con gradiente y blur
     const bg = this.add.graphics();
-    bg.fillStyle(0x000000, 0.85);
+    bg.fillGradientStyle(0x000000, 0x000000, 0x0a0c10, 0x0a0c10, 0.9, 0.9, 0.95, 0.95);
     bg.fillRect(0, 0, width, height);
     
-    // Ruido estático de fondo muy sutil
-    this.createStaticNoise(width, height);
+    // Ruido estático cinematográfico
+    this.createCinematicNoise(width, height);
+    
+    // Viñeta animada
+    this.vignette = this.add.graphics();
+    this.drawVignette(width, height);
 
-    // Título de pausa
-    this.add.text(width / 2, height / 2 - 100, 'PAUSA', {
-      fontFamily: 'Arial',
-      fontSize: '48px',
-      color: '#ff3838',
-      fontStyle: 'bold',
-      letterSpacing: 10
+    // Contenedor del menú
+    const menuContainer = this.add.container(width / 2, height / 2);
+
+    // Título de pausa HD
+    const title = this.add.text(0, -120, 'PAUSA', {
+      fontFamily: 'Outfit, Arial',
+      fontSize: '84px',
+      color: '#ff3333',
+      fontStyle: '900',
+      letterSpacing: 20
+    }).setOrigin(0.5);
+    
+    // Glow sutil al título
+    title.setPostPipeline('Phaser.Renderer.WebGL.Pipelines.PostFXPipeline'); // Si estuviera disponible
+    
+    const subtitle = this.add.text(0, -60, '― JUEGO EN SUSPENSO ―', {
+      fontFamily: 'Inter, Arial',
+      fontSize: '14px',
+      color: '#666a6f',
+      letterSpacing: 8
     }).setOrigin(0.5);
 
+    menuContainer.add([title, subtitle]);
+
     // Opciones del menú
-    this.createButton(width / 2, height / 2 + 20, 'REANUDAR', () => this.resumeGame());
-    this.createButton(width / 2, height / 2 + 80, 'ABANDONAR', () => this.quitGame());
+    this.createHDButton(menuContainer, 0, 40, 'REANUDAR JUEGO', () => this.resumeGame());
+    this.createHDButton(menuContainer, 0, 110, 'ABANDONAR MISIÓN', () => this.quitGame());
 
     // Tecla ESC para reanudar rápido
     this.input.keyboard.on('keydown-ESC', () => this.resumeGame());
+    
+    // Animación de entrada
+    menuContainer.setAlpha(0);
+    this.tweens.add({
+      targets: menuContainer,
+      alpha: 1,
+      y: height / 2 - 20,
+      duration: 500,
+      ease: 'Power2.easeOut'
+    });
   }
 
-  createButton(x, y, text, callback) {
-    const btn = this.add.text(x, y, text, {
-      fontFamily: 'Arial',
-      fontSize: '24px',
-      color: '#aaaaaa'
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+  drawVignette(width, height) {
+    this.vignette.clear();
+    this.vignette.fillStyle(0x000000, 0.4);
+    this.vignette.fillEllipse(width / 2, height / 2, width * 1.2, height * 1.2);
+    this.vignette.setAlpha(0.6);
+  }
 
-    btn.on('pointerover', () => {
-      btn.setColor('#ffffff');
-      btn.setStroke('#ff3838', 2);
+  createHDButton(container, x, y, text, callback) {
+    const btnGroup = this.add.container(x, y);
+    
+    const bg = this.add.graphics();
+    bg.fillStyle(0xffffff, 0.05);
+    bg.lineStyle(1, 0xffffff, 0.1);
+    bg.strokeRect(-160, -25, 320, 50);
+    bg.fillRect(-160, -25, 320, 50);
+    
+    const btnText = this.add.text(0, 0, text, {
+      fontFamily: 'Outfit, Arial',
+      fontSize: '18px',
+      color: '#aaaaaa',
+      letterSpacing: 4
+    }).setOrigin(0.5);
+
+    const line = this.add.graphics();
+    line.fillStyle(0xff3333, 1);
+    line.fillRect(-160, 24, 0, 2);
+
+    btnGroup.add([bg, btnText, line]);
+    container.add(btnGroup);
+
+    const hitArea = new Phaser.Geom.Rectangle(-160, -25, 320, 50);
+    btnGroup.setInteractive(hitArea, Phaser.Geom.Rectangle.Contains);
+
+    btnGroup.on('pointerover', () => {
+      this.tweens.add({ targets: btnText, color: '#ffffff', duration: 200 });
+      this.tweens.add({ targets: bg, alpha: 0.1, duration: 200 });
+      this.tweens.add({ targets: line, width: 320, duration: 300, ease: 'Power2.easeOut', 
+        onUpdate: (tween) => {
+          line.clear();
+          line.fillStyle(0xff3333, 1);
+          line.fillRect(-160, 24, tween.getValue() * 320, 2);
+        }
+      });
+      btnText.setColor('#ffffff');
     });
 
-    btn.on('pointerout', () => {
-      btn.setColor('#aaaaaa');
-      btn.setStroke('#000000', 0);
+    btnGroup.on('pointerout', () => {
+      this.tweens.add({ targets: btnText, color: '#aaaaaa', duration: 200 });
+      this.tweens.add({ targets: bg, alpha: 0.05, duration: 200 });
+      this.tweens.add({ targets: line, width: 0, duration: 300, ease: 'Power2.easeIn',
+        onUpdate: (tween) => {
+          line.clear();
+          line.fillStyle(0xff3333, 1);
+          line.fillRect(-160, 24, (1 - tween.getValue()) * 320, 2);
+        }
+      });
+      btnText.setColor('#aaaaaa');
     });
 
-    btn.on('pointerdown', callback);
+    btnGroup.on('pointerdown', () => {
+      btnText.setScale(0.95);
+      callback();
+    });
   }
 
   resumeGame() {
@@ -70,17 +144,22 @@ class PauseMenuScene extends Phaser.Scene {
     document.getElementById('menu-container').style.display = 'flex';
   }
 
-  createStaticNoise(width, height) {
-    const staticGfx = this.add.graphics();
-    staticGfx.setAlpha(0.1);
+  createCinematicNoise(width, height) {
+    const noiseGfx = this.add.graphics();
+    noiseGfx.setAlpha(0.08);
     
     this.time.addEvent({
-      delay: 50,
+      delay: 40,
       callback: () => {
-        staticGfx.clear();
-        staticGfx.fillStyle(0xffffff, 1);
-        for (let i = 0; i < 100; i++) {
-          staticGfx.fillRect(Math.random() * width, Math.random() * height, Math.random() * 10, Math.random() * 2);
+        noiseGfx.clear();
+        noiseGfx.fillStyle(0xffffff, 0.4);
+        for (let i = 0; i < 60; i++) {
+          noiseGfx.fillRect(Math.random() * width, Math.random() * height, 2, 1);
+        }
+        // Líneas de glitch ocasionales
+        if (Math.random() > 0.95) {
+          noiseGfx.fillStyle(0xff3333, 0.2);
+          noiseGfx.fillRect(0, Math.random() * height, width, 1);
         }
       },
       loop: true
