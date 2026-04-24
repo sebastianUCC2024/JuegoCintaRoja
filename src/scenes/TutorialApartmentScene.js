@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import SaveSystem from '../systems/SaveSystem.js';
+import { VisualEffects } from '../utils/VisualEffects.js';
 
 /**
  * TutorialApartmentScene - Nivel 1: Apartamento de Adrián
@@ -18,44 +19,37 @@ class TutorialApartmentScene extends Phaser.Scene {
   create() {
     console.log('TutorialApartmentScene: Apartamento de Adrián');
     
-    // Fondo temporal
-    this.add.rectangle(640, 360, 1280, 720, 0x1a1a2e);
+    // Fondo atmosférico
+    VisualEffects.createDarkBackground(this);
     
-    // Título del nivel
-    const title = this.add.text(640, 100, 'NIVEL 1: APARTAMENTO DE ADRIÁN', {
-      fontFamily: 'Arial',
-      fontSize: '32px',
-      color: '#ff0000',
-      stroke: '#000000',
-      strokeThickness: 4
-    }).setOrigin(0.5);
-
-    // Fade in del título
-    title.setAlpha(0);
-    this.tweens.add({
-      targets: title,
-      alpha: 1,
-      duration: 1000,
-      onComplete: () => {
-        this.time.delayedCall(2000, () => {
-          this.tweens.add({
-            targets: title,
-            alpha: 0,
-            duration: 1000,
-            onComplete: () => title.destroy()
-          });
-        });
-      }
-    });
-
-    // Instrucciones temporales
-    this.add.text(640, 360, 'Tutorial en construcción\n\nPresiona ESC para volver al menú', {
-      fontFamily: 'Arial',
-      fontSize: '24px',
-      color: '#ffffff',
-      align: 'center'
-    }).setOrigin(0.5);
-
+    // Escenario procedural del apartamento
+    VisualEffects.createProceduralApartment(this);
+    
+    // Overlay VHS (sin viñeta circular)
+    VisualEffects.createVhsOverlay(this);
+    
+    // Partículas rojas sutiles
+    VisualEffects.createRedParticles(this);
+    
+    // Título del nivel con fade in
+    VisualEffects.createLevelTitle(
+      this,
+      'NIVEL 1: APARTAMENTO DE ADRIÁN',
+      'Tutorial'
+    );
+    
+    // Panel de instrucciones
+    VisualEffects.createInstructionPanel(
+      this,
+      'Usa WASD o flechas para moverte | ESC para volver al menú',
+      this.scale.width / 2,
+      this.scale.height - 80,
+      700
+    );
+    
+    // Crear paredes con colisión física (interior del apartamento)
+    this.createApartmentWalls();
+    
     // Guardar progreso
     this.saveSystem.updateLevel('TutorialApartmentScene');
 
@@ -64,14 +58,52 @@ class TutorialApartmentScene extends Phaser.Scene {
       this.returnToMenu();
     });
 
-    // Crear placeholder del jugador
+    // Crear jugador mejorado
     this.createPlayer();
   }
 
+  createApartmentWalls() {
+    // Límites del apartamento (basados en createProceduralApartment)
+    // Paredes: outer rect at (100, 60) size (width-200, height-120)
+    // Wall thickness: 18px → interior starts at (118, 78) ends at (1162, 642)
+    const w = this.scale.width;
+    const h = this.scale.height;
+    
+    this.walls = this.physics.add.staticGroup();
+    
+    // Pared superior
+    const topWall = this.add.rectangle(w / 2, 69, w - 200, 18, 0x000000, 0);
+    this.physics.add.existing(topWall, true);
+    this.walls.add(topWall);
+    
+    // Pared inferior
+    const bottomWall = this.add.rectangle(w / 2, h - 69, w - 200, 18, 0x000000, 0);
+    this.physics.add.existing(bottomWall, true);
+    this.walls.add(bottomWall);
+    
+    // Pared izquierda
+    const leftWall = this.add.rectangle(109, h / 2, 18, h - 120, 0x000000, 0);
+    this.physics.add.existing(leftWall, true);
+    this.walls.add(leftWall);
+    
+    // Pared derecha
+    const rightWall = this.add.rectangle(w - 109, h / 2, 18, h - 120, 0x000000, 0);
+    this.physics.add.existing(rightWall, true);
+    this.walls.add(rightWall);
+  }
+
   createPlayer() {
-    // Placeholder del jugador (cuadrado rojo)
-    this.player = this.add.rectangle(640, 500, 32, 32, 0xff0000);
-    this.physics.add.existing(this.player);
+    // Jugador profesional (silueta humanoide top-down)
+    const { hitbox, charGfx } = VisualEffects.createPlayerCharacter(
+      this,
+      this.scale.width / 2,
+      this.scale.height / 2 + 100
+    );
+    this.player = hitbox;
+    this.playerGfx = charGfx;
+    
+    // Colisión con las paredes del apartamento
+    this.physics.add.collider(this.player, this.walls);
     
     // Controles básicos
     this.cursors = this.input.keyboard.createCursorKeys();
@@ -81,14 +113,6 @@ class TutorialApartmentScene extends Phaser.Scene {
       left: Phaser.Input.Keyboard.KeyCodes.A,
       right: Phaser.Input.Keyboard.KeyCodes.D
     });
-
-    // Instrucciones de movimiento
-    this.add.text(640, 600, 'Usa WASD o flechas para moverte', {
-      fontFamily: 'Arial',
-      fontSize: '18px',
-      color: '#888888',
-      align: 'center'
-    }).setOrigin(0.5);
   }
 
   update() {
@@ -121,6 +145,14 @@ class TutorialApartmentScene extends Phaser.Scene {
 
   returnToMenu() {
     console.log('Volviendo al menú principal...');
+    
+    // Flash rojo
+    VisualEffects.createRedFlash(this, 150);
+    
+    // Shake de cámara
+    VisualEffects.cameraShake(this, 0.003, 150);
+    
+    // Fade out
     this.cameras.main.fadeOut(300, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       // Destruir el juego de Phaser y volver al menú HTML
