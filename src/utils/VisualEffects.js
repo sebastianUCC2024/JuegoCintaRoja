@@ -2329,7 +2329,7 @@ export class VisualEffects {
    * Aplica un filtro de Post-Procesado a la cámara para simular una resolución retro
    * de 64x64 reduciendo fuertemente la calidad (pixel art style)
    */
-  static createPixelArtEffect(scene, pixelSize = 6) {
+  static createPixelArtEffect(scene, pixelSize = 3) {
     if (scene.cameras.main.postFX) {
       scene.cameras.main.postFX.addPixelate(pixelSize);
     }
