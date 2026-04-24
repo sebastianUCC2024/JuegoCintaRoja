@@ -630,117 +630,171 @@ export class VisualEffects {
     const g = scene.add.graphics();
     g.setDepth(-80);
 
-    // Piso del apartamento (madera oscura)
-    g.fillStyle(0x0f1114, 1);
+    // Vignette / Sombras de esquina (Ambiente claustrofóbico)
+    const bgGfx = scene.add.graphics();
+    bgGfx.setDepth(-81);
+    bgGfx.fillStyle(0x050607, 1);
+    bgGfx.fillRect(0, 0, width, height);
+    
+    // Piso del apartamento (madera detallada)
+    g.fillStyle(0x0a0c0e, 1);
     g.fillRect(100, 60, width - 200, height - 120);
     g.lineStyle(1, 0x050607, 0.8);
-    for (let x = 100; x < width - 100; x += 32) {
+    for (let x = 100; x < width - 100; x += 24) {
       g.lineBetween(x, 60, x, height - 60);
     }
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 80; i++) {
         const rx = 100 + Math.random() * (width - 200);
         const ry = 60 + Math.random() * (height - 120);
-        g.lineBetween(rx, ry, rx + 32, ry);
+        g.lineBetween(rx, ry, rx + 24, ry);
     }
 
-    // Alfombra gastada central
-    g.fillStyle(0x1a0606, 0.6);
+    // Viñeta interior (sombras hacia el centro)
+    g.fillStyle(0x000000, 0.4);
+    g.fillEllipse(0, 0, 400, 400);
+    g.fillEllipse(width, 0, 400, 400);
+    g.fillEllipse(0, height, 400, 400);
+    g.fillEllipse(width, height, 400, 400);
+
+    // Alfombra con patrón texturizado
+    g.fillStyle(0x1a0606, 0.7);
     g.fillRect(width / 2 - 120, height / 2 - 80, 240, 160);
-    g.lineStyle(2, 0x0f0303, 0.8);
+    g.lineStyle(2, 0x0f0303, 1);
     g.strokeRect(width / 2 - 120, height / 2 - 80, 240, 160);
-    // Detalles alfombra
-    for(let k=0; k<10; k++) {
-        g.fillStyle(0x2a0a0a, 0.5);
-        g.fillRect(width / 2 - 100 + Math.random() * 200, height / 2 - 60 + Math.random() * 120, Math.random() * 20, Math.random() * 20);
+    g.fillStyle(0x2a0a0a, 0.6);
+    for(let k=0; k<15; k++) {
+        g.fillRect(width / 2 - 110 + Math.random() * 220, height / 2 - 70 + Math.random() * 140, Math.random() * 30, Math.random() * 15);
     }
 
     // Paredes perimetrales (Burdeos oscuro con bisel)
     const wallG = scene.add.graphics();
     wallG.setDepth(-70);
-    wallG.fillStyle(0x110505, 1); // Más oscuro
+    wallG.fillStyle(0x0a0303, 1); // Más oscuro
     wallG.fillRect(80, 40, width - 160, 20); // Top
     wallG.fillRect(80, height - 60, width - 160, 20); // Bottom
     wallG.fillRect(80, 40, 20, height - 80); // Left
     wallG.fillRect(width - 100, 40, 20, height - 80); // Right
-    wallG.lineStyle(3, 0x240a0a, 0.8);
-    wallG.strokeRect(90, 50, width - 180, height - 100);
+    wallG.lineStyle(2, 0x1f0606, 0.8);
+    wallG.strokeRect(100, 60, width - 200, height - 120);
 
-    // Puerta (salida al bottom)
+    // Puerta
     const doorG = scene.add.graphics();
     doorG.setDepth(-65);
     doorG.fillStyle(0x050607, 1);
     doorG.fillRect(width / 2 - 40, height - 60, 80, 20);
     doorG.fillStyle(0x222222, 1);
-    doorG.fillCircle(width / 2 + 25, height - 50, 4); // Pomo
+    doorG.fillCircle(width / 2 + 25, height - 50, 4); 
 
-    // --- Cama ---
+    // Helper de sombras
+    const dropShadow = (gfx, x, y, w, h, radius = 0) => {
+        gfx.fillStyle(0x000000, 0.6);
+        gfx.fillRect(x + 5, y + 5, w, h);
+    };
+
+    // --- Cama Realista ---
     const bedG = scene.add.graphics();
     bedG.setDepth(-60);
-    bedG.fillStyle(0x1a0505, 0.9); // Sábana oscura rojiza
+    dropShadow(bedG, 110, 70, 140, 220); // Sombra cama
+    bedG.fillStyle(0x1a0505, 1); // Sábana base
     bedG.fillRect(110, 70, 140, 220);
-    bedG.fillStyle(0x0a0c0e, 1); // Almohada
-    bedG.fillRect(130, 80, 100, 40);
-    // Detalles almohada
-    bedG.lineStyle(1, 0x222222, 1);
-    bedG.strokeRect(130, 80, 100, 40);
-    // Desorden (sábana arrugada)
-    bedG.fillStyle(0x240a0a, 1);
-    bedG.fillTriangle(110, 150, 140, 140, 110, 180);
-    bedG.fillTriangle(250, 200, 220, 220, 250, 250);
-
-    // --- Escritorio ---
+    // Rayas de sábana
+    bedG.lineStyle(2, 0x240a0a, 0.5);
+    for(let i = 150; i < 280; i+=10) {
+        bedG.lineBetween(110, i, 250, i);
+    }
+    // Almohada más curva
+    bedG.fillStyle(0x000000, 0.3); // Sombra almohada
+    bedG.fillEllipse(185, 95, 105, 45); 
+    bedG.fillStyle(0x0a0c0e, 1); 
+    bedG.fillEllipse(180, 90, 105, 45);
+    
+    // --- Escritorio Detallado ---
     const deskG = scene.add.graphics();
     deskG.setDepth(-60);
-    deskG.fillStyle(0x0a0c0e, 1); // Madera oscura quemada
+    dropShadow(deskG, width - 280, 70, 170, 90);
+    deskG.fillStyle(0x0f1114, 1); // Madera mesa
     deskG.fillRect(width - 280, 70, 170, 90);
+    // Base monitor
+    deskG.fillStyle(0x050505, 1);
+    deskG.fillRect(width - 215, 110, 10, 10);
+    deskG.fillCircle(width - 210, 120, 15);
     // Monitor
     deskG.fillStyle(0x000000, 1);
     deskG.fillRect(width - 240, 80, 60, 40);
-    // Pantalla de monitor con tinte verde sutil
-    deskG.fillStyle(0x051a05, 0.8);
+    // Pantalla de monitor brillante
+    deskG.fillStyle(0x052205, 0.9);
     deskG.fillRect(width - 235, 85, 50, 30);
-    deskG.fillStyle(0x00ff00, 0.2);
-    deskG.fillRect(width - 230, 90, 20, 2); // Texto CMD
+    deskG.fillStyle(0x00ff00, 0.3); // Brillo verde
+    deskG.lineBetween(width - 230, 90, width - 215, 90);
+    deskG.lineBetween(width - 230, 95, width - 220, 95);
     // Teclado
-    deskG.fillStyle(0x111111, 1);
-    deskG.fillRect(width - 230, 130, 50, 15);
-    // Silla (cilindro sombreado)
     deskG.fillStyle(0x050505, 1);
-    deskG.fillCircle(width - 200, 170, 20);
+    deskG.fillRect(width - 235, 130, 60, 18);
+    deskG.fillStyle(0x222222, 1);
+    for(let bx=width-232; bx<width-178; bx+=6) {
+        for(let by=132; by<146; by+=6) {
+            deskG.fillRect(bx, by, 4, 4); // Teclas individuales
+        }
+    }
+    // MousePad y Mouse
+    deskG.fillStyle(0x1a1a1a, 1);
+    deskG.fillRect(width - 160, 125, 30, 30);
+    deskG.fillStyle(0xff0000, 0.4); // Luz del mouse optical
+    deskG.fillEllipse(width - 145, 140, 8, 12);
+    deskG.fillStyle(0x050505, 1);
+    deskG.fillEllipse(width - 145, 140, 10, 15);
+    // Silla Ergonomica
+    deskG.fillStyle(0x000000, 0.4); // Sombra silla
+    deskG.fillEllipse(width - 200, 185, 30, 30);
+    deskG.fillStyle(0x080808, 1);
+    deskG.fillEllipse(width - 205, 180, 25, 25);
+    deskG.fillStyle(0x111111, 1); // Respaldo
+    deskG.fillRect(width - 190, 168, 10, 24);
 
-    // --- Mural de Investigación ---
+    // --- Mural de Investigación Detallado ---
     const muralG = scene.add.graphics();
     muralG.setDepth(-60);
-    muralG.fillStyle(0x221105, 0.6); // Tablero corcho
+    muralG.fillStyle(0x331a0a, 1); // Tablero corcho
     muralG.fillRect(width - 110, 220, 20, 200);
     muralG.fillStyle(0x110502, 1); // Borde
     muralG.fillRect(width - 110, 220, 5, 200);
-    // Hilos rojos y notas
+    // Hilos rojos con pines (chinchetas)
     muralG.lineStyle(1.5, 0xff0000, 0.9);
     muralG.lineBetween(width - 105, 250, width - 102, 300);
     muralG.lineBetween(width - 105, 280, width - 108, 380);
-    muralG.lineBetween(width - 105, 300, width - 100, 330);
-    // Fotos polaroid falsas
-    muralG.fillStyle(0xdddddd, 0.8);
+    muralG.fillStyle(0xffff00, 1); // Pines dorados
+    muralG.fillCircle(width - 105, 250, 2);
+    muralG.fillCircle(width - 102, 300, 2);
+    muralG.fillCircle(width - 108, 380, 2);
+    // Documentos/Fotos
+    muralG.fillStyle(0xeeeeee, 0.9);
     muralG.fillRect(width - 108, 240, 6, 8);
-    muralG.fillRect(width - 104, 300, 8, 10);
-    muralG.fillRect(width - 108, 380, 5, 8);
-    muralG.fillStyle(0x000000, 0.8);
-    muralG.fillRect(width - 108, 241, 6, 4); // Foto dentro polaroid
+    muralG.fillRect(width - 104, 296, 8, 10);
+    muralG.fillRect(width - 108, 376, 5, 8);
+    muralG.fillStyle(0x222222, 1);
+    muralG.fillRect(width - 108, 241, 6, 4);
 
-    // --- TV Antigua ---
+    // --- TV Antigua de Tubo ---
     const tvG = scene.add.graphics();
     tvG.setDepth(-60);
-    tvG.fillStyle(0x050607, 1);
+    dropShadow(tvG, width / 2 - 60, 60, 120, 75);
+    tvG.fillStyle(0x1a1a1a, 1); // Carcasa
     tvG.fillRect(width / 2 - 60, 60, 120, 80);
+    tvG.fillStyle(0x0a0c0e, 1); // Marco Interior
+    tvG.fillRect(width / 2 - 55, 65, 90, 70);
+    // Panel de botones y ranuras laterales
     tvG.fillStyle(0x222222, 1);
-    tvG.fillRect(width / 2 + 40, 70, 10, 60); // Panel botones laterales
-    // Antenas dobladas
-    tvG.lineStyle(2, 0xaaaaaa, 0.8);
-    tvG.lineBetween(width / 2 - 20, 60, width / 2 - 40, 30);
-    tvG.lineBetween(width / 2 - 20, 60, width / 2 + 10, 20);
+    tvG.fillRect(width / 2 + 40, 65, 15, 70);
+    tvG.fillStyle(0x111111, 1);
+    for(let ty=70; ty<90; ty+=4) tvG.fillRect(width / 2 + 42, ty, 10, 2); // Ventilador
+    tvG.fillCircle(width / 2 + 47, 105, 4); // Perilla de volumen
+    tvG.fillCircle(width / 2 + 47, 120, 4); // Perilla de volumen
+    // Antenas V
+    tvG.lineStyle(2, 0xaaaaaa, 0.9);
+    tvG.lineBetween(width / 2 - 10, 60, width / 2 - 35, 20);
+    tvG.lineBetween(width / 2 - 10, 60, width / 2 + 25, 10);
 
-    // Pantalla de TV (Estática)
+    // Pantalla de TV Dinámica
     const tvScreenGfx = scene.add.graphics();
     tvScreenGfx.setDepth(-59);
     scene.time.addEvent({
@@ -748,32 +802,40 @@ export class VisualEffects {
       callback: () => {
         tvScreenGfx.clear();
         tvScreenGfx.fillStyle(0x050a14, 1);
-        tvScreenGfx.fillRect(width / 2 - 50, 70, 80, 60); // CRT Base
-        for (let i = 0; i < 40; i++) {
-          tvScreenGfx.fillStyle(Math.random() > 0.5 ? 0xffffff : 0x222222, Math.random() * 0.4);
-          tvScreenGfx.fillRect(width / 2 - 50 + Math.random() * 80, 70 + Math.random() * 60, Math.random() * 15, Math.random() * 4);
+        tvScreenGfx.fillEllipse(width / 2 - 10, 100, 80, 60); // CRT Redondeado
+        // Capas de estática
+        for (let i = 0; i < 50; i++) {
+          tvScreenGfx.fillStyle(Math.random() > 0.5 ? 0xffffff : 0x222222, Math.random() * 0.5);
+          tvScreenGfx.fillRect(width / 2 - 45 + Math.random() * 70, 75 + Math.random() * 50, Math.random() * 10, Math.random() * 3);
         }
+        // Scanlines del TV
+        tvScreenGfx.fillStyle(0x000000, 0.4);
+        for(let l=75; l<125; l+=4) tvScreenGfx.fillRect(width / 2 - 45, l, 70, 2);
       },
       loop: true
     });
 
-    // --- Caja de cintas en el centro (Glow rojo fuerte) ---
+    // --- Caja de cintas y Glow Escalofriante ---
     const boxG = scene.add.graphics();
     boxG.setDepth(-60);
-    boxG.fillStyle(0x0a0c0e, 1); // Caja
+    // Glow ambiental
+    boxG.fillStyle(0xff0000, 0.15);
+    boxG.fillEllipse(width / 2, height / 2 + 80, 100, 60);
+    // Caja Cartón Oscuro
+    dropShadow(boxG, width / 2 - 30, height / 2 + 60, 60, 50);
+    boxG.fillStyle(0x141010, 1); 
     boxG.fillRect(width / 2 - 30, height / 2 + 60, 60, 50);
-    // Cintas destacadas adentro
+    // Solapas de cartón abriéndose
+    boxG.fillStyle(0x1a1212, 1);
+    boxG.fillTriangle(width / 2 - 30, height / 2 + 60, width / 2 - 45, height / 2 + 50, width / 2 - 30, height / 2 + 110);
+    boxG.fillTriangle(width / 2 + 30, height / 2 + 60, width / 2 + 45, height / 2 + 50, width / 2 + 30, height / 2 + 110);
+    // Cintas adentro
     boxG.fillStyle(0xff0000, 0.9);
     boxG.fillRect(width / 2 - 20, height / 2 + 65, 8, 30);
-    boxG.fillRect(width / 2 - 5, height / 2 + 65, 8, 30);
+    boxG.fillStyle(0xbb0000, 0.9);
+    boxG.fillRect(width / 2 - 5, height / 2 + 68, 8, 27);
+    boxG.fillStyle(0xdd0000, 1);
     boxG.fillRect(width / 2 + 10, height / 2 + 65, 8, 30);
-    // Tapa abierta
-    boxG.fillStyle(0x111417, 1);
-    boxG.fillTriangle(width / 2 - 30, height / 2 + 60, width / 2 + 30, height / 2 + 60, width / 2 - 40, height / 2 + 40);
-
-    // Sombra de sangre debajo de la caja
-    boxG.fillStyle(0xff0000, 0.1);
-    boxG.fillCircle(width / 2, height / 2 + 85, 40);
     
     return { g, wallG, bedG, deskG, tvG, tvScreenGfx, muralG, boxG, doorG };
   }
