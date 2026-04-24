@@ -2326,10 +2326,21 @@ export class VisualEffects {
   // ═══════════════════════════════════════════════════
 
   /**
+   * Aplica un filtro de Post-Procesado a la cámara para simular una resolución retro
+   * de 64x64 reduciendo fuertemente la calidad (pixel art style)
+   */
+  static createPixelArtEffect(scene, pixelSize = 6) {
+    if (scene.cameras.main.postFX) {
+      scene.cameras.main.postFX.addPixelate(pixelSize);
+    }
+  }
+
+  /**
    * Aplica el set completo de efectos globales a una escena
    */
   static applyGlobalEffects(scene) {
     this.createDarkBackground(scene);
+    this.createPixelArtEffect(scene);
     this.createVhsOverlay(scene);
     this.createRedParticles(scene);
   }

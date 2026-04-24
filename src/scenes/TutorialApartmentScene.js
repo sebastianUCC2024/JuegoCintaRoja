@@ -29,6 +29,9 @@ class TutorialApartmentScene extends Phaser.Scene {
     // Fondo atmosférico
     VisualEffects.createDarkBackground(this);
     VisualEffects.createProceduralApartment(this);
+    
+    // Pixel Art + VHS Overlay
+    VisualEffects.createPixelArtEffect(this);
     VisualEffects.createVhsOverlay(this);
     VisualEffects.createRedParticles(this);
     
