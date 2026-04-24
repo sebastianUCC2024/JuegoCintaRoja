@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/public/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CINTA ROJA - Terror Psicológico</title>
+  </head>
+  <body>
+    <div id="menu-container">
+      <!-- Fondo ciudad nocturna -->
+      <div class="city-background"></div>
+      
+      <!-- Lluvia -->
+      <div class="rain"></div>
+      
+      <!-- Overlay VHS -->
+      <div class="vhs-overlay"></div>
+      
+      <!-- Contenido del menú -->
+      <div class="menu-content">
+        <!-- Cintas decorativas -->
+        <div class="tape tape-left"></div>
+        <div class="tape tape-right"></div>
+        
+        <!-- Logo -->
+        <div class="logo">
+          <div class="logo-text logo-cinta">CINTA</div>
+          <div class="logo-text logo-roja">ROJA</div>
+          <div class="logo-line"></div>
+        </div>
+        
+        <!-- Timestamp VHS -->
+        <div class="timestamp">
+          <span id="vhs-time">AM 00:00:00</span>
+          <span id="vhs-date">JAN. 01 1998</span>
+        </div>
+        
+        <!-- Botones del menú -->
+        <nav class="menu-buttons">
+          <button class="menu-btn" data-action="new-game">
+            <span class="selector">▶</span>
+            <span class="btn-text">NUEVA PARTIDA</span>
+          </button>
+          <button class="menu-btn" data-action="continue" id="continue-btn">
+            <span class="selector">▶</span>
+            <span class="btn-text">CONTINUAR</span>
+          </button>
+          <button class="menu-btn" data-action="options">
+            <span class="selector">▶</span>
+            <span class="btn-text">OPCIONES</span>
+          </button>
+          <button class="menu-btn" data-action="exit">
+            <span class="selector">▶</span>
+            <span class="btn-text">SALIR</span>
+          </button>
+        </nav>
+        
+        <!-- Versión -->
+        <div class="version">v0.1.0</div>
+      </div>
+      
+      <!-- Panel de opciones -->
+      <div class="options-panel" id="options-panel">
+        <div class="panel-content">
+          <h2 class="panel-title">OPCIONES</h2>
+          <div class="panel-text">
+            <p>Próximamente:</p>
+            <ul>
+              <li>• Volumen</li>
+              <li>• Controles</li>
+              <li>• Pantalla completa</li>
+              <li>• Idioma</li>
+            </ul>
+          </div>
+          <button class="close-panel" id="close-panel">[ESC] CERRAR</button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="game-container"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

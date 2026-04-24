@@ -1,0 +1,542 @@
+/* Variables CSS */
+:root {
+  --color-bg: #000f14;
+  --color-dark: #1a1f24;
+  --color-red-dark: #2a0000;
+  --color-border: #666a6f;
+  --color-red: #ff0000;
+  --color-red-light: #ff3838;
+  --color-white: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  overflow: hidden;
+  font-family: 'Courier New', monospace;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Contenedor del menú */
+#menu-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* Fondo ciudad nocturna procedural */
+.city-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    linear-gradient(180deg, var(--color-bg) 0%, #0a1520 50%, var(--color-dark) 100%);
+  z-index: 1;
+}
+
+.city-background::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background-image: 
+    repeating-linear-gradient(90deg, transparent 0px, transparent 80px, var(--color-dark) 80px, var(--color-dark) 100px),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 120px, #1a2530 120px, #1a2530 140px);
+  opacity: 0.6;
+}
+
+.city-background::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background-image: 
+    radial-gradient(circle, var(--color-red) 1px, transparent 1px),
+    radial-gradient(circle, var(--color-red) 1px, transparent 1px);
+  background-size: 150px 80px, 200px 120px;
+  background-position: 0 0, 75px 40px;
+  opacity: 0.3;
+  animation: cityLights 4s infinite alternate;
+}
+
+@keyframes cityLights {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.5; }
+}
+
+/* Lluvia */
+.rain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(transparent 0%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 100%);
+  background-size: 2px 20px;
+  animation: rain 0.5s linear infinite;
+  z-index: 2;
+  opacity: 0.3;
+}
+
+@keyframes rain {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 20px; }
+}
+
+/* Overlay VHS */
+.vhs-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Scanlines */
+.vhs-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15) 0px,
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  animation: scanlines 8s linear infinite;
+}
+
+@keyframes scanlines {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}
+
+/* Viñeta */
+.vhs-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.8);
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* Contenido del menú */
+.menu-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+/* Cintas decorativas */
+.tape {
+  position: absolute;
+  width: 400px;
+  height: 50px;
+  background: var(--color-red);
+  z-index: 5;
+  overflow: hidden;
+}
+
+.tape::before {
+  content: 'CINTA ROJA - CINTA ROJA - CINTA ROJA - CINTA ROJA';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: bold;
+  color: #000;
+  white-space: nowrap;
+  letter-spacing: 2px;
+}
+
+.tape-left {
+  top: 120px;
+  left: -50px;
+  transform: rotate(-15deg);
+  opacity: 0.9;
+}
+
+.tape-right {
+  top: 150px;
+  right: -50px;
+  transform: rotate(15deg);
+  opacity: 0.9;
+}
+
+/* Logo */
+.logo {
+  margin-bottom: 80px;
+  text-align: center;
+  position: relative;
+}
+
+.logo-text {
+  font-size: 72px;
+  font-weight: bold;
+  letter-spacing: 8px;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
+  line-height: 1;
+  font-family: 'Courier New', monospace;
+}
+
+.logo-cinta {
+  color: var(--color-white);
+  animation: glitchWhite 3s infinite;
+}
+
+.logo-roja {
+  color: var(--color-red);
+  animation: glitchRed 3s infinite;
+}
+
+.logo-line {
+  width: 300px;
+  height: 4px;
+  background: var(--color-red);
+  margin: 20px auto 0;
+  box-shadow: 0 0 10px var(--color-red);
+}
+
+@keyframes glitchWhite {
+  0%, 90%, 100% { 
+    transform: translate(0);
+    text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
+  }
+  92% { 
+    transform: translate(-2px, 2px);
+    text-shadow: 4px 4px 0 rgba(255, 0, 0, 0.5);
+  }
+  94% { 
+    transform: translate(2px, -2px);
+    text-shadow: 4px 4px 0 rgba(0, 255, 255, 0.5);
+  }
+}
+
+@keyframes glitchRed {
+  0%, 90%, 100% { 
+    transform: translate(0);
+    text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
+  }
+  91% { 
+    transform: translate(2px, -2px);
+    text-shadow: 4px 4px 0 rgba(255, 255, 255, 0.5);
+  }
+  93% { 
+    transform: translate(-2px, 2px);
+    text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Timestamp VHS */
+.timestamp {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  font-size: 14px;
+  color: var(--color-red);
+  background: rgba(0, 0, 0, 0.7);
+  padding: 8px 12px;
+  border: 1px solid var(--color-red);
+  font-family: 'Courier New', monospace;
+  line-height: 1.4;
+  z-index: 15;
+}
+
+/* Botones del menú */
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.menu-btn {
+  position: relative;
+  background: transparent;
+  border: 2px solid var(--color-border);
+  color: #ccc;
+  font-size: 20px;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  padding: 15px 30px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  letter-spacing: 2px;
+  overflow: hidden;
+}
+
+.menu-btn .selector {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-red);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.menu-btn:hover,
+.menu-btn:focus {
+  background: var(--color-red-dark);
+  border-color: var(--color-red);
+  color: var(--color-white);
+  transform: translateX(10px);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+.menu-btn:hover .selector,
+.menu-btn:focus .selector {
+  opacity: 1;
+  left: 15px;
+  animation: selectorBlink 0.8s infinite;
+}
+
+.menu-btn:active {
+  transform: translateX(10px) scale(0.98);
+  background: #1a0000;
+  border-color: var(--color-red-light);
+  color: var(--color-red);
+}
+
+.menu-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: #333;
+  color: #444;
+}
+
+.menu-btn:disabled:hover {
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+@keyframes selectorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Versión */
+.version {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  font-size: 12px;
+  color: var(--color-border);
+  font-family: 'Courier New', monospace;
+  z-index: 15;
+}
+
+/* Panel de opciones */
+.options-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.options-panel.active {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.panel-content {
+  background: var(--color-bg);
+  border: 3px solid var(--color-border);
+  padding: 40px;
+  max-width: 600px;
+  width: 90%;
+  position: relative;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.panel-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.1) 2px,
+    rgba(0, 0, 0, 0.1) 4px
+  );
+  pointer-events: none;
+}
+
+.panel-title {
+  font-size: 32px;
+  color: var(--color-white);
+  margin-bottom: 30px;
+  text-align: center;
+  letter-spacing: 4px;
+  font-family: 'Courier New', monospace;
+}
+
+.panel-text {
+  color: #ccc;
+  font-size: 18px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+  font-family: 'Courier New', monospace;
+}
+
+.panel-text ul {
+  list-style: none;
+  padding-left: 20px;
+  margin-top: 15px;
+}
+
+.panel-text li {
+  margin: 8px 0;
+}
+
+.close-panel {
+  background: transparent;
+  border: 2px solid var(--color-red);
+  color: var(--color-red);
+  font-size: 18px;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  padding: 12px 30px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s ease;
+  letter-spacing: 2px;
+}
+
+.close-panel:hover {
+  background: var(--color-red-dark);
+  color: var(--color-white);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+.close-panel:active {
+  transform: scale(0.98);
+  background: #1a0000;
+}
+
+/* Contenedor del juego Phaser */
+#game-container {
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background-color: #000000;
+}
+
+#game-container.active {
+  display: flex;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .logo-text {
+    font-size: 48px;
+    letter-spacing: 4px;
+  }
+  
+  .logo-line {
+    width: 200px;
+  }
+  
+  .menu-btn {
+    font-size: 16px;
+    padding: 12px 20px;
+  }
+  
+  .tape {
+    width: 300px;
+    height: 40px;
+  }
+  
+  .tape::before {
+    font-size: 10px;
+  }
+  
+  .timestamp {
+    font-size: 12px;
+    bottom: 20px;
+    left: 20px;
+  }
+  
+  .version {
+    bottom: 20px;
+    right: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-text {
+    font-size: 36px;
+  }
+  
+  .menu-btn {
+    font-size: 14px;
+  }
+  
+  .tape-left,
+  .tape-right {
+    display: none;
+  }
+}

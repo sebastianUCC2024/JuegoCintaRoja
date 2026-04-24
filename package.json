@@ -1,0 +1,19 @@
+{
+  "name": "cinta-roja",
+  "description": "Videojuego 2D de terror psicológico con estética VHS",
+  "version": "0.0.0",
+  "author": "Equipo CINTA ROJA",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.0.10"
+  },
+  "dependencies": {
+    "phaser": "^3.87.0"
+  }
+}
