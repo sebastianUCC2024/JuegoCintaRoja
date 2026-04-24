@@ -119,7 +119,8 @@ class TutorialApartmentScene extends Phaser.Scene {
       id: 'mural', x: w - 150, y: 360, radius: 60,
       promptText: '[ E ] Revisar el Mural de Pistas',
       callback: (scene) => {
-        scene.interactionSystem.showDialogMessage("MURAL DE PISTAS: Faltan conexiones (Proximamente)");
+        scene.scene.launch('MuralInvestigationScene', { parentScene: scene.scene.key });
+        scene.scene.pause();
       }
     });
 

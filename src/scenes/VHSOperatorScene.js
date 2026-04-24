@@ -7,118 +7,127 @@ class VHSOperatorScene extends Phaser.Scene {
   }
 
   create() {
-    console.log('VHSOperatorScene: Nivel 10 - VHS / Recuerdo 2 (El Operador)');
-    
-    // Fondo oscuro
-    VisualEffects.createDarkBackground(this);
-    
-    // Escenario procedural: memoria VHS INTENSA
-    VisualEffects.createProceduralMemorySideLevel(this, true);
-    
-    // VHS overlay
-    VisualEffects.createVhsOverlay(this);
-    
-    // Partículas rojas (más intensas)
-    VisualEffects.createRedParticles(this);
-    
-    // --- Silueta de El Operador ---
-    this.createOperatorSilhouette();
-    
-    // Título del nivel
-    VisualEffects.createLevelTitle(
-      this,
-      'NIVEL 10: EL OPERADOR',
-      '[ CINTA CORRUPTA ]'
-    );
-    
-    // Panel de instrucciones
-    VisualEffects.createInstructionPanel(
-      this,
-      'ESC para volver al menú',
-      this.scale.width / 2,
-      this.scale.height - 50,
-      400
-    );
-    
-    // Tecla ESC
-    this.input.keyboard.on('keydown-ESC', () => {
-      this.returnToMenu();
-    });
-  }
+    console.log('VHSOperatorScene: Nivel 10 - Persecución 2D Lateral');
 
-  createOperatorSilhouette() {
     const { width, height } = this.scale;
-    const opG = this.add.graphics();
-    opG.setDepth(80);
+
+    // --- 1. Física Lateral ---
+    // IMPORTANTE: Habilitamos la gravedad localmente sin corromper el juego top-down
+    this.physics.world.gravity.y = 1000;
     
-    const cx = width / 2;
-    const cy = height * 0.45;
-    
-    // Figura oscura alta
-    opG.fillStyle(0x000000, 0.7);
-    // Cuerpo (rectángulo alto)
-    opG.fillRect(cx - 20, cy - 30, 40, 100);
-    // Cabeza
-    opG.fillCircle(cx, cy - 40, 16);
-    // Hombros
-    opG.fillRect(cx - 30, cy - 25, 60, 15);
-    
-    // Ojos rojos
-    const eyeG = this.add.graphics();
-    eyeG.setDepth(81);
-    eyeG.fillStyle(0xff0000, 0.8);
-    eyeG.fillCircle(cx - 6, cy - 42, 2);
-    eyeG.fillCircle(cx + 6, cy - 42, 2);
-    // Glow ojos
-    eyeG.fillStyle(0xff0000, 0.15);
-    eyeG.fillCircle(cx - 6, cy - 42, 12);
-    eyeG.fillCircle(cx + 6, cy - 42, 12);
-    
-    // Aura oscura alrededor
-    opG.fillStyle(0x2a0000, 0.08);
-    opG.fillCircle(cx, cy, 80);
-    opG.fillStyle(0x000000, 0.05);
-    opG.fillCircle(cx, cy, 120);
-    
-    // Parpadeo de ojos
-    this.tweens.add({
-      targets: eyeG,
-      alpha: 0.1,
-      duration: 3000,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
+    // Fondo siniestro estilo VHS
+    VisualEffects.createDarkBackground(this);
+    VisualEffects.createVhsOverlay(this);
+    VisualEffects.createRedParticles(this);
+
+    // --- 2. Plataformas (Terreno Procedural Falso) ---
+    this.platforms = VisualEffects.createProceduralMemorySideLevel(this);
+
+    // --- 3. Jugador Lateral ---
+    const pData = VisualEffects.createLateralPlayerCharacter(this, 300, height - 150);
+    this.player = pData.hitbox;
+    this.physics.add.collider(this.player, this.platforms);
+
+    // --- 4. El Operador (La Entidad Persiguiendo) ---
+    this.operator = this.physics.add.sprite(50, height - 200, null);
+    this.operator.setSize(40, 100);
+    this.operator.setVisible(false);
+    this.physics.add.collider(this.operator, this.platforms);
+    // Render de la Entidad
+    this.operatorGfx = this.add.graphics();
+    this.operatorGfx.setDepth(80);
+
+    // Colisión de Muerte
+    this.physics.add.overlap(this.player, this.operator, this.catchPlayer, null, this);
+
+    // --- 5. Controles ---
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE');
+    this.input.keyboard.on('keydown-ESC', () => {
+      this.scene.launch('PauseMenuScene', { parentScene: this.scene.key });
+      this.scene.pause();
     });
-    
-    // Temblor de la silueta
-    this.time.addEvent({
-      delay: 4000 + Math.random() * 3000,
-      callback: () => {
-        this.tweens.add({
-          targets: opG,
-          x: (Math.random() - 0.5) * 8,
-          duration: 50,
-          yoyo: true,
-          repeat: 2,
-          onComplete: () => opG.setX(0)
-        });
-      },
-      loop: true
-    });
+
+    // --- 6. Cámara ---
+    this.cameras.main.startFollow(this.player, true, 0.05, 0.05);
+    this.cameras.main.setBounds(0, 0, width * 3, height);
+
+    // Interfaz
+    this.add.text(width / 2, 50, '¡CORRE!', {
+        fontFamily: 'Arial', fontSize: '48px', color: '#ff0000', fontStyle: 'bold', fontStyle: 'italic'
+    }).setOrigin(0.5).setScrollFactor(0);
+
+    VisualEffects.createLevelTitle(this, 'MEMORIA CORRUPTA', 'No Mires Atrás');
+
+    this.isDead = false;
   }
 
-  returnToMenu() {
-    VisualEffects.createRedFlash(this, 150);
-    VisualEffects.cameraShake(this, 0.008, 200);
-    this.cameras.main.fadeOut(300, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
-      const gameContainer = document.getElementById('game-container');
-      const menuContainer = document.getElementById('menu-container');
-      if (gameContainer && menuContainer) {
-        gameContainer.classList.remove('active');
-        menuContainer.style.display = 'block';
-        if (this.game) this.game.destroy(true);
-      }
+  update() {
+    if (this.isDead) return;
+
+    // Controles de jugador
+    const speed = 300;
+    const isGrounded = this.player.body.touching.down;
+
+    if (this.cursors.left.isDown || this.keys.A.isDown) {
+      this.player.setVelocityX(-speed);
+    } else if (this.cursors.right.isDown || this.keys.D.isDown) {
+      this.player.setVelocityX(speed);
+    } else {
+      this.player.setVelocityX(0);
+    }
+
+    if ((this.cursors.up.isDown || this.keys.W.isDown || this.keys.SPACE.isDown) && isGrounded) {
+      this.player.setVelocityY(-550); // Salto
+    }
+
+    // IA del Operador (Marcha incesante)
+    // El operador siempre avanza hacia la derecha constantemente (Persecución estilo autoscroll)
+    // Aumenta velocidad si te estás alejando mucho
+    let opSpeed = 240; 
+    const distancia = this.player.x - this.operator.x;
+    if (distancia > 600) opSpeed = 320; // Te alcanza mágicamente
+    
+    this.operator.setVelocityX(opSpeed);
+
+    // Repintar al operador oscuro (Gráficos)
+    this.drawOperator();
+
+    // Condición de Caída por el precipicio
+    if (this.player.y > this.scale.height + 50) {
+        this.catchPlayer();
+    }
+  }
+
+  drawOperator() {
+    this.operatorGfx.clear();
+    const cx = this.operator.x;
+    const cy = this.operator.y;
+
+    // Figura oscura, deformada y alta
+    this.operatorGfx.fillStyle(0x000000, 0.85);
+    this.operatorGfx.fillRect(cx - 20, cy - 50, 40, 100); // Cuerpo
+    this.operatorGfx.fillCircle(cx, cy - 60, 15); // Cabeza
+
+    // Estática a su alrededor
+    for (let i = 0; i < 15; i++) {
+        this.operatorGfx.fillStyle(Math.random() > 0.5 ? 0xffffff : 0xff0000, 0.5);
+        this.operatorGfx.fillRect(cx - 40 + Math.random() * 80, cy - 80 + Math.random() * 160, Math.random() * 20, 2);
+    }
+  }
+
+  catchPlayer() {
+    if (this.isDead) return;
+    this.isDead = true;
+    this.player.setVelocity(0);
+    this.operator.setVelocity(0);
+    
+    // Motor de Terror: Jumpscare Flash
+    VisualEffects.triggerOperatorFlash(this);
+    
+    // Reiniciar nivel después de 1 segundo de terror
+    this.time.delayedCall(1000, () => {
+        this.scene.restart();
     });
   }
 }

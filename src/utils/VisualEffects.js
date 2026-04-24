@@ -2487,6 +2487,110 @@ export class VisualEffects {
     }
   }
 
+  // ═══════════════════════════════════════════════════
+  // SISTEMA LATERAL (Plataformas y Gravedad)
+  // ═══════════════════════════════════════════════════
+
+  /**
+   * Crea un jugador con físicas laterales (gravedad, saltos).
+   */
+  static createLateralPlayerCharacter(scene, x, y) {
+    // 1. Hitbox físico (Bloque lateral)
+    const hitbox = scene.physics.add.sprite(x, y, null);
+    hitbox.setSize(20, 50); // Caja de colisión alta
+    hitbox.setCollideWorldBounds(true);
+    hitbox.setVisible(false);
+    // IMPORTANTE: Le damos gravedad solo a este jugador, aunque globalmente sea 0
+    hitbox.body.setGravityY(scene.physics.world.gravity.y);
+
+    // 2. Gráficos dibujados (Perfil lateral)
+    const charGfx = scene.add.graphics();
+    charGfx.setDepth(20);
+
+    // Función auxiliar para repintar al jugador 2D lateral
+    const drawLateralPlayer = () => {
+      charGfx.clear();
+      const px = hitbox.x;
+      const py = hitbox.y;
+      
+      // Sombra
+      charGfx.fillStyle(0x000000, 0.4);
+      charGfx.fillEllipse(px, py + 25, 24, 8);
+
+      // Chaqueta
+      charGfx.fillStyle(0x555555, 1);
+      charGfx.fillRect(px - 8, py - 10, 16, 20);
+
+      // Pantalones (Piernas)
+      charGfx.fillStyle(0x222222, 1);
+      // Animación de correr súper simple si se mueve
+      if (Math.abs(hitbox.body.velocity.x) > 10) {
+        const timeOffset = scene.time.now / 100;
+        const legOffset = Math.sin(timeOffset) * 8;
+        charGfx.fillRect(px - 6 + legOffset, py + 10, 6, 15);
+        charGfx.fillRect(px + legOffset * -1, py + 10, 6, 15);
+      } else {
+        charGfx.fillRect(px - 5, py + 10, 4, 15);
+        charGfx.fillRect(px + 1, py + 10, 4, 15);
+      }
+
+      // Cuello/Cabeza (Mirando hacia la derecha)
+      charGfx.fillStyle(0xffccaa, 1);
+      charGfx.fillRect(px - 6, py - 20, 12, 10);
+      
+      // Pelo
+      charGfx.fillStyle(0x1a1a1a, 1);
+      charGfx.fillRect(px - 7, py - 22, 14, 5);
+
+      // Brazalete Rojo (Lateral)
+      charGfx.fillStyle(0xff0000, 0.8);
+      charGfx.fillRect(px - 2, py - 4, 4, 10); // Brazo visible
+    };
+
+    // Actualizar visual matchando hitbox
+    scene.events.on('update', drawLateralPlayer);
+
+    return { hitbox, charGfx, drawRoutine: drawLateralPlayer };
+  }
+
+  /**
+   * Crea un terreno infinito falso o estático lateral usando arcade StaticGroup
+   */
+  static createProceduralMemorySideLevel(scene) {
+    const { width, height } = scene.scale;
+    const staticPlatforms = scene.physics.add.staticGroup();
+
+    // Suelo base (muy abstracto)
+    const ground = scene.add.graphics();
+    ground.fillStyle(0x111111, 1);
+    ground.fillRect(0, height - 80, width * 3, 80); // Suelo extra largo
+    ground.lineStyle(2, 0xff3333, 0.4);
+    ground.lineBetween(0, height - 80, width * 3, height - 80);
+
+    // Crear el bloque físico de piso
+    const floorBlock = staticPlatforms.create(width * 1.5, height - 40, null);
+    floorBlock.setSize(width * 3, 80);
+    floorBlock.setVisible(false);
+
+    // Obstáculos (Cubos distorsionados flotantes para saltar)
+    for(let i=0; i<10; i++) {
+        const ox = 600 + (i * 300) + Math.random() * 100;
+        const oy = height - 120 - Math.random() * 80;
+        
+        const obsG = scene.add.graphics();
+        obsG.fillStyle(0x220505, 1);
+        obsG.fillRect(ox, oy, 80, 20);
+        obsG.lineStyle(1, 0xff0000, 0.5);
+        obsG.strokeRect(ox, oy, 80, 20);
+
+        const plat = staticPlatforms.create(ox + 40, oy + 10, null);
+        plat.setSize(80, 20);
+        plat.setVisible(false);
+    }
+
+    return staticPlatforms;
+  }
+
   /**
    * Aplica el set completo de efectos globales a una escena
    */
