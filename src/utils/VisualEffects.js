@@ -180,6 +180,7 @@ export class VisualEffects {
   static createInstructionPanel(scene, text, x, y, width = 400) {
     // Fondo del panel
     const panelBg = scene.add.graphics();
+    panelBg.setDepth(100);
     panelBg.fillStyle(0x1a1f24, 0.85);
     panelBg.fillRect(x - width / 2, y - 30, width, 60);
     panelBg.lineStyle(2, 0x666a6f, 1);
@@ -191,7 +192,7 @@ export class VisualEffects {
       fontSize: '18px',
       color: '#cccccc',
       align: 'center'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setDepth(101);
     
     return { panelBg, panelText };
   }
@@ -2329,9 +2330,22 @@ export class VisualEffects {
    * Aplica un filtro de Post-Procesado a la cámara para simular una resolución retro
    * de 64x64 reduciendo fuertemente la calidad (pixel art style)
    */
-  static createPixelArtEffect(scene, pixelSize = 3) {
-    if (scene.cameras.main.postFX) {
-      scene.cameras.main.postFX.addPixelate(pixelSize);
+  static createPixelArtEffect(scene) {
+    const { width, height } = scene.scale;
+    const gridGfx = scene.add.graphics();
+    gridGfx.setDepth(80); // Behind UI but above environment (player is 21)
+    
+    // Draw a subtle 4x4 pixel grid to simulate a retro low-res monitor
+    gridGfx.lineStyle(1, 0x000000, 0.25);
+    
+    // Horizontal grid lines
+    for (let y = 0; y < height; y += 4) {
+      gridGfx.lineBetween(0, y, width, y);
+    }
+    
+    // Vertical grid lines
+    for (let x = 0; x < width; x += 4) {
+      gridGfx.lineBetween(x, 0, x, height);
     }
   }
 
