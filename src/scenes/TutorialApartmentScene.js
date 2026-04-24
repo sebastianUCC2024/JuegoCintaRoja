@@ -53,19 +53,6 @@ class TutorialApartmentScene extends Phaser.Scene {
     );
     this.instructionText = panel.panelText;
     
-    // Zonas de interacción
-    this.setupInteractionZones();
-    
-    // Texto flotante de interacción (oculto por defecto)
-    this.interactPrompt = this.add.text(0, 0, '[ E ] Interactuar', {
-      fontFamily: 'Arial',
-      fontSize: '14px',
-      color: '#ffffff',
-      backgroundColor: '#00000088',
-      padding: { x: 4, y: 2 }
-    }).setOrigin(0.5, 1).setAlpha(0).setDepth(100);
-    
-    this.activeZone = null;
     this.isTransitioning = false;
 
     // Crear paredes con colisión física (interior del apartamento)
